@@ -23,7 +23,7 @@ A leader is weighing a full return to the office. The worry is losing good peopl
 ### How sure are we?
 | Check | Result |
 |---|---|
-| Fake mandate date (February 2024, pre-mandate data only) | No effect on quits (p = 0.47) or voluntary exits (p = 0.78) |
+| Fake mandate date (February 2024, pre-mandate data only) | No effect on quits (p = 0.46) or voluntary exits (p = 0.78) |
 | Pre-mandate trends (event study) | Flat before 2025 |
 | Drop each of the ten largest agencies in turn | Deferred resignation effect stays positive (1.0 to 2.0 per SD). It is weakest without Veterans Affairs |
 | Wild cluster bootstrap (9,999 draws) | Voluntary exits p = 0.08, deferred resignations p = 0.15 |
