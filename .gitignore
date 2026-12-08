@@ -1,0 +1,31 @@
+# Data (reproducible via src/ download scripts)
+data/raw/
+data/interim/
+*.parquet
+*.zip
+
+# Secrets, credentials and personal settings: never commit
+.env
+.env.*
+*.pem
+*.key
+*credentials*.json
+*service-account*.json
+application_default_credentials.json
+.config/
+.gcloud/
+gcloud/
+.bigqueryrc
+.boto
+client_secret*.json
+token*.json
+
+# Python / tools
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+.vscode/
+.idea/
+*.log

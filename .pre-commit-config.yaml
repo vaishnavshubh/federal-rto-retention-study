@@ -1,0 +1,12 @@
+# Blocks commits that contain secrets (API keys, GCP service-account keys, tokens).
+repos:
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.21.2
+    hooks:
+      - id: gitleaks
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: check-added-large-files
+        args: ["--maxkb=20000"]
+      - id: detect-private-key
