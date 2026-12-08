@@ -46,3 +46,6 @@ BLS JOLTS quit rate (% of employment, seasonally adjusted) for private and gover
 
 ## segment_regressions.csv (grain: dimension × segment × outcome)
 `coef_per_sd_per_100`: extra annual exits per 100 employees in that segment for a 1 SD larger telework drop (mandate year vs baseline year). `se`, `p_value`, `n_subagencies`, `n_clusters`. Outcomes: voluntary, drp, quits.
+
+## agency_mandate_year_exits.csv (grain: telework-report agency)
+Mandate year (Feb 2025 to Jan 2026) totals per agency: `dose_pp`, `tw_share_pre`, `tw_share_post`, average `headcount`, `person_months` (sum of monthly headcounts), counts of `quits`, `drp`, `retirements`, and each as `_per_1000_month` (count ÷ person_months × 1,000), plus `voluntary_per_1000_month`.

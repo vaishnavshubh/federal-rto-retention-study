@@ -30,3 +30,6 @@ __pycache__/
 .idea/
 *.log
 _site/
+
+# Local-only working notes (not published)
+docs/tableau-build-guide.md

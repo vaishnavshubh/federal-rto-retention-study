@@ -40,6 +40,17 @@ def main():
                                   "emp_fy2025", "tw_fy2025", "tw_share_post", "dose_pp"]] \
         .to_csv(OUT_TABLEAU / "agency_telework_dose.csv", index=False)
 
+    # One row per telework-report agency: dose vs exits in the mandate year (scatter view, no joins needed)
+    w = p[(p.month >= "2025-02") & (p.month <= "2026-01") & p.dose_pp.notna()]
+    a = w.groupby("dose_unit").agg(dose_pp=("dose_pp", "first"), tw_share_pre=("tw_share_pre", "first"),
+                                   tw_share_post=("tw_share_post", "first"), headcount=("start_headcount", "mean"),
+                                   person_months=("start_headcount", "sum"), quits=("quits", "sum"),
+                                   drp=("drp", "sum"), retirements=("retirements", "sum")).reset_index()
+    for c in ["quits", "drp", "retirements"]:
+        a[f"{c}_per_1000_month"] = 1000 * a[c] / a.person_months
+    a["voluntary_per_1000_month"] = a[["quits_per_1000_month", "drp_per_1000_month", "retirements_per_1000_month"]].sum(axis=1)
+    a.rename(columns={"dose_unit": "agency"}).to_csv(OUT_TABLEAU / "agency_mandate_year_exits.csv", index=False)
+
     j = pd.read_csv(RAW / "jolts_quits.csv")
     j[j.date >= "2023-01-01"].to_csv(OUT_TABLEAU / "jolts_quit_benchmark.csv", index=False)
 
