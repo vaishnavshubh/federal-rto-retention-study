@@ -32,6 +32,10 @@ SELECT agency_subelement_code AS sub_code,
        SUM(n) FILTER (WHERE separation_category_code IN ('SD','SE','SG') AND drp_indicator <> 'Y') AS retirements,
        SUM(n) FILTER (WHERE separation_category_code IN ('SJ','SL') AND drp_indicator <> 'Y') AS terminations_other,
        SUM(n) FILTER (WHERE separation_category_code IN ('SA','SB') AND drp_indicator <> 'Y') AS transfers_out,
+       -- Approximation: OPM does not flag probationary terminations. Proxy = terminations
+       -- (SJ/SL) of employees with under 1 year of service, outside the deferred resignation program.
+       SUM(n) FILTER (WHERE separation_category_code IN ('SJ','SL') AND drp_indicator <> 'Y'
+                      AND TRY_CAST(length_of_service_years AS DOUBLE) < 1)                AS probation_proxy,
        SUM(n)                                                                       AS all_seps
 FROM s
 GROUP BY ALL
@@ -57,10 +61,11 @@ SELECT h.sub_code, h.sub_name, h.agency_code, h.department_code, h.month,
        h.start_headcount,
        coalesce(s.quits, 0) AS quits, coalesce(s.drp, 0) AS drp, coalesce(s.rif, 0) AS rif,
        coalesce(s.retirements, 0) AS retirements, coalesce(s.terminations_other, 0) AS terminations_other,
-       coalesce(s.transfers_out, 0) AS transfers_out, coalesce(s.all_seps, 0) AS all_seps,
+       coalesce(s.transfers_out, 0) AS transfers_out, coalesce(s.probation_proxy, 0) AS probation_proxy, coalesce(s.all_seps, 0) AS all_seps,
        1000.0 * coalesce(s.quits, 0) / h.start_headcount AS quit_rate,
        1000.0 * coalesce(s.drp, 0)   / h.start_headcount AS drp_rate,
        1000.0 * coalesce(s.rif, 0)   / h.start_headcount AS rif_rate,
+       1000.0 * coalesce(s.probation_proxy, 0) / h.start_headcount AS probation_rate,
        (h.month >= '{MANDATE_MONTH}') AS post
 FROM h JOIN keep USING (sub_code)
 LEFT JOIN seps s ON s.sub_code = h.sub_code AND s.month = h.month

@@ -17,7 +17,7 @@ import duckdb
 from linearmodels.panel import PanelOLS
 from config import RAW, INTERIM, PROCESSED, OUT_TAB, OUT_TABLEAU
 
-OUTCOMES = ["quit_rate", "drp_rate", "vol_rate", "retire_rate"]
+OUTCOMES = ["quit_rate", "drp_rate", "vol_rate", "retire_rate", "rif_rate", "probation_rate"]
 
 
 def norm(s):

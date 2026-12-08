@@ -2,7 +2,7 @@
 
 **Business question:** when an organization ends most remote work, does it lose more people, who leaves, and through which door? This project answers it with real data from the 2025 federal return-to-office mandate. It compares agencies where telework collapsed with agencies where it barely changed.
 
-**Short answer:** yes, but not the way most people expect. Agencies with bigger telework drops lost more people. Almost all of the extra exits came through the one-time Deferred Resignation Program, not ordinary resignations. Ordinary quit rates moved the same way everywhere. After the wave, exits in hard-hit agencies fell slightly below trend, which points to departures being pulled forward.
+**Short answer:** yes, but not the way most people expect. Agencies with bigger telework drops lost more people. Almost all of the extra exits came through the one-time Deferred Resignation Program, not ordinary resignations. Ordinary quit rates moved the same way everywhere. After the wave, exits in hard-hit agencies fell slightly below trend, which points to departures being pulled forward. The extra exits were concentrated among employees aged 50+ with long service. The pattern survives a placebo test and leave-one-agency-out checks. With only 38 agencies, the evidence is suggestive rather than conclusive (wild-bootstrap p = 0.08).
 
 | Mandate year (Feb 2025 to Jan 2026), per 1,000 employees per month | High telework drop | Low telework drop |
 |---|---|---|
@@ -10,7 +10,7 @@
 | Ordinary quits (baseline Jan 2023 to Jan 2025) | 3.7 (3.3) | 3.5 (3.1) |
 | Retirements outside the program (baseline) | 4.0 (2.4) | 2.6 (2.2) |
 
-Source: `outputs/tableau/dose_group_month_trend.csv`. The regression estimates and event study are in [the case study](docs/index.md).
+Source: `outputs/tableau/dose_group_month_trend.csv`. The regression estimates, event study and robustness checks are in [the case study](https://vaishnavshubh.github.io/federal-rto-retention-study/) ([source](docs/index.md)).
 
 ![Voluntary exits by group](outputs/figures/voluntary_exits_by_dose_group.png)
 
@@ -40,5 +40,6 @@ python 05_telework_dose.py --build
 python 06_fevs.py
 python 07_did.py
 python 08_segments.py
+python 10_robustness.py        # about 1 minute (wild bootstrap)
 python 09_extracts.py
 ```

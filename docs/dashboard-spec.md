@@ -13,6 +13,9 @@
 - **Chart:** dot-and-whisker, `event_study.csv`, x = quarter, y = coef, error bars = coef ± 1.96 × se. Filter: outcome (quit_rate, drp_rate, vol_rate).
 - **Annotation:** "Gap opens Q3 2025 when deferred resignations took effect; reverses slightly in 2026."
 
+## View 2b: How sure are we?
+- **Chart:** dot-and-whisker, `robustness.csv`, filter outcome = drp_rate or vol_rate. One row per check ("drop <agency>"), x = coef_per_sd ± 1.96 × se_cr1, reference line at the main estimate. Text tile showing the wild-bootstrap p-values and the placebo result.
+
 ## View 3: Where it hit
 - **Question:** which agencies had the biggest telework drop and the most exits?
 - **Chart:** scatter, `agency_telework_dose.csv` joined to agency totals from `subagency_month_panel.csv` (post window). x = dose_pp, y = voluntary exits per 1,000 per month after the mandate, size = headcount, tooltip = agency.
@@ -20,7 +23,7 @@
 
 ## View 4: Who left
 - **Question:** which groups drove the extra exits?
-- **Chart:** diverging bar, `segment_did.csv`, one bar per segment, value = `did_voluntary_per_100`, with a dimension selector (age, service, supervisory, occupation). Stacked detail toggle: quits vs deferred resignations.
+- **Chart:** dot-and-whisker, `segment_regressions.csv` (outcome = voluntary), coef_per_sd_per_100 ± 1.96 × se, one row per segment. Secondary: diverging bar from `segment_did.csv`, one bar per segment, value = `did_voluntary_per_100`, with a dimension selector (age, service, supervisory, occupation). Stacked detail toggle: quits vs deferred resignations.
 
 ## View 5: What drives intent to leave
 - **Question:** before the mandate, what predicted plans to leave?

@@ -13,7 +13,8 @@ All rates are per 1,000 employees per month unless the name says `_per_100` (per
 | dose_pp | Drop in telework share, percentage points |
 | start_headcount | Employees on board at the start of the month (prior month-end) |
 | quits, drp, retirements, rif, terminations_other, transfers_out, all_seps | Separation counts by type (deferred resignations removed from the other types) |
-| quit_rate, drp_rate, vol_rate, rif_rate | Count ÷ start_headcount × 1,000. vol = quits + drp + retirements |
+| probation_proxy | Approximate probationary firings: terminations (SJ/SL) with under 1 year of service |
+| quit_rate, drp_rate, vol_rate, rif_rate, probation_rate | Count ÷ start_headcount × 1,000. vol = quits + drp + retirements |
 | post | 1 from February 2025 (first full month after the January 20, 2025 memo) |
 
 ## dose_group_month_trend.csv (grain: dose group × month)
@@ -39,3 +40,9 @@ Headcount-weighted totals and rates (`quits_per_1000`, `drp_per_1000`, `retireme
 
 ## jolts_quit_benchmark.csv (grain: sector × month)
 BLS JOLTS quit rate (% of employment, seasonally adjusted) for private and government sectors.
+
+## robustness.csv (grain: check × outcome)
+`check`: main with wild bootstrap, placebo (fake mandate Feb 2024), or "drop <agency>". `coef_per_sd`, `se_cr1` (clustered SE), `t`, `p_wild_bootstrap` (main and placebo only), `n_clusters`, `n_obs`.
+
+## segment_regressions.csv (grain: dimension × segment × outcome)
+`coef_per_sd_per_100`: extra annual exits per 100 employees in that segment for a 1 SD larger telework drop (mandate year vs baseline year). `se`, `p_value`, `n_subagencies`, `n_clusters`. Outcomes: voluntary, drp, quits.

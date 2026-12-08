@@ -20,8 +20,8 @@ def main():
                                np.where(p.dose_pp > med, "High telework drop", "Low telework drop"))
     cols = ["month", "department", "agency", "sub_code", "sub_name", "dose_unit", "dose_group",
             "tw_share_pre", "tw_share_post", "dose_pp", "start_headcount", "quits", "drp",
-            "retirements", "rif", "terminations_other", "transfers_out", "all_seps",
-            "quit_rate", "drp_rate", "vol_rate", "rif_rate", "post"]
+            "retirements", "rif", "terminations_other", "transfers_out", "probation_proxy", "all_seps",
+            "quit_rate", "drp_rate", "vol_rate", "rif_rate", "probation_rate", "post"]
     p[cols].rename(columns={"sub_code": "subagency_code", "sub_name": "subagency",
                             "dose_unit": "telework_report_unit"}) \
         .to_csv(OUT_TABLEAU / "subagency_month_panel.csv", index=False)
@@ -43,7 +43,8 @@ def main():
     j = pd.read_csv(RAW / "jolts_quits.csv")
     j[j.date >= "2023-01-01"].to_csv(OUT_TABLEAU / "jolts_quit_benchmark.csv", index=False)
 
-    for f in ["event_study.csv", "did_results.csv", "fevs_intent_to_leave_drivers.csv", "segment_did.csv"]:
+    for f in ["event_study.csv", "did_results.csv", "fevs_intent_to_leave_drivers.csv", "segment_did.csv",
+              "robustness.csv", "segment_regressions.csv"]:
         pd.read_csv(OUT_TAB / f).to_csv(OUT_TABLEAU / f, index=False)
 
     # Figures
@@ -68,6 +69,12 @@ def main():
         ax.set_title(f"{t}: effect per 1 SD telework drop"); ax.spines[["top", "right"]].set_visible(False)
     axes[0].set_ylabel("per 1,000 employees per month")
     fig.tight_layout(); fig.savefig(OUT_FIG / "event_study.png", dpi=150)
+    # The GitHub Pages site is served from docs/, so it needs its own copy of the figures.
+    import shutil
+    assets = OUT_FIG.parents[1] / "docs" / "assets"
+    assets.mkdir(exist_ok=True)
+    for f in OUT_FIG.glob("*.png"):
+        shutil.copy(f, assets / f.name)
     print("extracts:", sorted(x.name for x in OUT_TABLEAU.glob("*.csv")))
     print("weighted median dose (pp):", round(med, 1))
 

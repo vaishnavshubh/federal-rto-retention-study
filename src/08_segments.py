@@ -48,6 +48,34 @@ def snapshot(tag, y, m):
     return out
 
 
+def seg_regressions(t, dose):
+    """Per segment: change in annual voluntary exit rate (post - pre) per sub-agency, regressed on
+    the standardised telework drop. Weighted by baseline headcount; clustered by telework-report unit."""
+    import statsmodels.api as sm
+    units = pd.read_csv(PROCESSED / "panel_with_dose.csv").drop_duplicates("sub_code")[["sub_code", "dose_unit"]]
+    w = t.pivot_table(index=["dimension", "segment", "sub_code"], columns="period",
+                      values=["voluntary", "drp", "quits", "headcount"], aggfunc="sum").dropna()
+    w.columns = [f"{a}_{b}" for a, b in w.columns]
+    w = w[(w.headcount_pre >= 50) & (w.headcount_post >= 50)]
+    rows = []
+    for (dim, seg), g in w.groupby(level=[0, 1]):
+        g = g.reset_index().merge(dose[["sub_code", "dose_pp"]], on="sub_code").merge(units, on="sub_code")
+        if g.dose_unit.nunique() < 10:
+            continue
+        x = sm.add_constant((g.dose_pp - dose.dose_pp.mean()) / dose.dose_pp.std())
+        for v in ["voluntary", "drp", "quits"]:
+            dy = 100 * (g[f"{v}_post"] / g.headcount_post - g[f"{v}_pre"] / g.headcount_pre)
+            m = sm.WLS(dy, x, weights=g.headcount_pre).fit(
+                cov_type="cluster", cov_kwds={"groups": g.dose_unit.astype("category").cat.codes})
+            rows.append({"dimension": dim, "segment": seg, "outcome": v,
+                         "coef_per_sd_per_100": m.params.iloc[1], "se": m.bse.iloc[1],
+                         "p_value": m.pvalues.iloc[1], "n_subagencies": len(g),
+                         "n_clusters": g.dose_unit.nunique()})
+    out = pd.DataFrame(rows)
+    out.to_csv(OUT_TAB / "segment_regressions.csv", index=False)
+    print(out[out.outcome == "voluntary"].round(3).to_string())
+
+
 def main():
     dose = (pd.read_csv(PROCESSED / "panel_with_dose.csv")
               .drop_duplicates("sub_code")[["sub_code", "dose_pp", "start_headcount"]]
@@ -68,21 +96,24 @@ def main():
               FROM read_parquet('{RAW}/opm_separations/*.parquet', union_by_name=true)
               WHERE personnel_action_effective_date_yyyymm BETWEEN '{lo}' AND '{hi}'
             ), sx AS (
-              SELECT d.dose_group, {seg} AS segment,
+              SELECT d.dose_group, sub_code, {seg} AS segment,
                      SUM(n) FILTER (WHERE code = 'SC' AND drp_indicator <> 'Y') AS quits,
                      SUM(n) FILTER (WHERE drp_indicator = 'Y') AS drp,
                      SUM(n) FILTER (WHERE code IN ('SC','SD','SE','SG') OR drp_indicator = 'Y') AS voluntary
               FROM s JOIN dose d USING (sub_code) GROUP BY ALL
             ), hx AS (
-              SELECT d.dose_group, {seg} AS segment, SUM(headcount) AS headcount
+              SELECT d.dose_group, sub_code, {seg} AS segment, SUM(headcount) AS headcount
               FROM read_parquet('{hc}') h JOIN dose d USING (sub_code) GROUP BY ALL
             )
             SELECT '{period}' AS period, '{seg}' AS dimension, hx.*, coalesce(quits,0) quits,
                    coalesce(drp,0) drp, coalesce(voluntary,0) voluntary
-            FROM hx LEFT JOIN sx USING (dose_group, segment)
+            FROM hx LEFT JOIN sx USING (dose_group, sub_code, segment)
             """).df()
             rows.append(df)
-    t = pd.concat(rows)
+    t_sub = pd.concat(rows)
+    seg_regressions(t_sub, dose)
+    t = (t_sub.groupby(["period", "dimension", "dose_group", "segment"], as_index=False)
+              [["headcount", "quits", "drp", "voluntary"]].sum())
     for c in ["quits", "drp", "voluntary"]:
         t[f"{c}_per_100"] = 100 * t[c] / t.headcount
     t.to_csv(OUT_TABLEAU / "segment_exit_rates.csv", index=False)
