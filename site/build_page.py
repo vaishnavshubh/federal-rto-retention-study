@@ -19,6 +19,7 @@ OUT = ROOT / "_site"
 T = ROOT / "outputs" / "tableau"
 SITE_URL = "https://vaishnavshubh.github.io/federal-rto-retention-study/"
 REPO = "https://github.com/vaishnavshubh/federal-rto-retention-study"
+DASHBOARD_URL = "https://public.tableau.com/app/profile/shubh.vaishnav/viz/Return-to-officeandRetentionthe2025FederalMandate/Dashboard"
 OUT.mkdir(exist_ok=True)
 
 profile = json.loads((ROOT / "site" / "profile.json").read_text())
@@ -140,7 +141,7 @@ lanes = [
                   ("Wild bootstrap", "few-cluster inference"), ("Survey logit", "intent-to-leave drivers")]),
     ("Outputs", [("Tableau extracts", "11 tidy CSVs + data dictionary"), ("Dashboard spec", "views, KPIs, formulas"),
                  ("Figures and tables", "every number traceable")]),
-    ("Publish", [("GitHub Actions", "builds this page from outputs"), ("GitHub Pages", "case study"), ("Tableau Public", "interactive dashboard (in progress)")]),
+    ("Publish", [("GitHub Actions", "builds this page from outputs"), ("GitHub Pages", "case study"), ("Tableau Public", "interactive dashboard")]),
 ]
 lanes_html = "".join(
     f'<div class="lane"><h4>{h}</h4>' + "".join(f'<div class="box mine"><b>{b}</b><span>{s}</span></div>' for b, s in bs) + "</div>"
@@ -233,6 +234,7 @@ page = f"""<!DOCTYPE html>
     <div class="who">{who}</div>
     <h1>Return-to-Office and Retention: <span>the 2025 Federal Mandate</span></h1>
     <p>When an organization ends most remote work, does it lose more people, who leaves, and through which door? I answered it with public data from the January 2025 federal return-to-office memo, comparing agencies where telework collapsed with agencies where it barely changed. Independent study, December 2026.</p>
+    <p><a href="{DASHBOARD_URL}" style="font-weight:600">Open the interactive Tableau dashboard →</a></p>
    </div>
    <div class="facts">
     <h4>Key numbers</h4>
@@ -354,6 +356,7 @@ page = f"""<!DOCTYPE html>
   <div><b>{f(main.loc["vol_rate", "p_wild_bootstrap"], 2)}</b><span>wild-bootstrap p-value: suggestive, not conclusive</span></div>
   <div><b>{f(plac.loc["vol_rate", "p_wild_bootstrap"], 2)}</b><span>placebo p-value at a fake 2024 mandate date: no false effect</span></div>
  </div>
+ <p class="note" style="margin-top:14px">Explore every view (trend, event study, robustness, agencies, segments, survey drivers) in the <a href="{DASHBOARD_URL}">interactive Tableau Public dashboard</a>.</p>
  <h3>Limitations</h3>
  <ul>
   <li>No post-mandate engagement survey exists, so the study measures departures, not sentiment.</li>

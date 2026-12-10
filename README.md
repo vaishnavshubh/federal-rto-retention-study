@@ -18,6 +18,7 @@ Source: `outputs/tableau/dose_group_month_trend.csv`. The regression estimates, 
 - [Case study](docs/index.md): question, answer, evidence, recommendation, monitoring plan
 - [Methodology](docs/methodology.md): data, the difference-in-differences design, assumptions and checks
 - [Measurement framework](docs/measurement-framework.md): a reusable one-pager for evaluating any workforce policy
+- [Interactive Tableau dashboard](https://public.tableau.com/app/profile/shubh.vaishnav/viz/Return-to-officeandRetentionthe2025FederalMandate/Dashboard) on Tableau Public
 - [Dashboard spec](docs/dashboard-spec.md) and [Tableau extracts](outputs/tableau/) with a [data dictionary](outputs/tableau/data_dictionary.md)
 
 ## Data
